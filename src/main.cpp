@@ -4,13 +4,10 @@
 #include <SDL3_image/SDL_image.h>
 #include <string>
 
+/* Constants */
 constexpr int kScreenWidth 	{ 640 };
 constexpr int kScreenHeight { 480 };
 	
-bool init();
-bool loadMedia();
-void close();
-
 /* Class Prototypes */
 class LTexture
 {
@@ -44,16 +41,67 @@ private:
 	int mHeight;
 };
 
+/* Function Prototypes */
+bool init();
+bool loadMedia();
+void close();
+
 /* Global Variables */
-//Window to render to
-SDL_Window*  gWindow{ nullptr };
+SDL_Window*  gWindow{ nullptr };	//Window to render to
+SDL_Renderer* gRenderer{ nullptr };	//Renderer to draw to window
+LTexture gPngTexture;				//PNG image we will render to
 
-//Renderer to draw to window
-SDL_Renderer* gRenderer{ nullptr };
+/* Class Implementations */
+LTexture::LTexture():
+	//Initialize texture variables
+	mTexture{ nullptr },
+	mWidth	{ 0 },
+	mHeight	{ 0 }
+	{
+		
+	}
+	
+LTexture::~LTexture()
+{
+	//Clean up texture
+	destroy();
+}
 
-//PNG image we will render to
-LTexture gPngTexture;
+LTexture::loadFromFile( std::string path )
+{
+	//Clean up texture if it already exists
+	destroy();
+	
+	//Load surfaces
+	SDL_Surface* loadedSurface = IMG_Load( path.c_str() );
+	if( loadedSurface == nullptr )
+	{
+		SDL_Log( "Unable to load image %s. SDL_image error: %s\n", path.c_str(), SDL_GetError() )
+	}
+	else
+	{
+		//Create texture from surface
+		mTexture = SDL_CreateTextureFromSurface( gRenderer, loadedSurface );
+		if( mTexture == nullptr)
+		{
+			SDL_Log( "Unable to create texture from loaded pixels. SDL error: %s\n", SDL_GetError() );
+		}
+		else
+		{
+			//Get image dimensions
+			mWidth = loadedSurface->w;
+			mHeight = loadedSurface->d;
+		}
+		
+		//Clean up loaded surface
+		SDL_DestroySurface( loadedSurface );
+	}
+	
+	//Return success if texture loaded
+	return mTexture != nullptr;
+}
 
+/* Function Implementations */
 bool init()
 {
 	// initialization flag
