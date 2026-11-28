@@ -1,3 +1,4 @@
+/* Headers */
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <SDL3_image/SDL_image.h>
@@ -10,11 +11,48 @@ bool init();
 bool loadMedia();
 void close();
 
-SDL_Window*  gWindow		{ nullptr };
-SDL_Surface* gScreenSurface	{ nullptr };
-SDL_Surface* gHelloWorld	{ nullptr };
+/* Class Prototypes */
+class LTexture
+{
+public:
+	//Initializes texture variables
+	LTexture();
+	
+	//Cleans up texture variables
+	~LTexture();
+	
+	//Loads texture from disk
+	bool loadFromFile( std::string path );
+	
+	//Cleans up texture
+	void destroy();
+	
+	//Draws texture
+	void render( float x, float y );
+	
+	//Gets texture attributes
+	int getWidth();
+	int getHeight();
+	bool isLoaded();
+	
+private:
+	//Contains texture data
+	SDL_Texture* mTexture;
+	
+	//Texture dimensions
+	int mWidth;
+	int mHeight;
+};
 
-//class LTexture
+/* Global Variables */
+//Window to render to
+SDL_Window*  gWindow{ nullptr };
+
+//Renderer to draw to window
+SDL_Renderer* gRenderer{ nullptr };
+
+//PNG image we will render to
+LTexture gPngTexture;
 
 bool init()
 {
