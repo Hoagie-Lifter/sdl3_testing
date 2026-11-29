@@ -1,5 +1,5 @@
-CXXFLAGS += $(shell pkg-config --cflags sdl3 lua)
-LDFLAGS  += $(shell pkg-config --libs sdl3 lua)
+CXXFLAGS += $(shell pkg-config --cflags sdl3 sdl3-image lua)
+LDFLAGS  += $(shell pkg-config --libs sdl3 sdl3-image lua)
 
 main: src/main.cpp
 	g++ $(CXXFLAGS) src/main.cpp -o main $(LDFLAGS)
